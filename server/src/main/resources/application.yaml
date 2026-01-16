@@ -1,0 +1,8 @@
+spring:
+  application:
+    name: hw3
+
+management.endpoints.web.exposure.include: mappings,health
+
+server:
+  port: 8080

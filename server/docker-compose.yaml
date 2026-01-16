@@ -1,0 +1,95 @@
+services:
+
+  hazelcast-1:
+    image: hazelcast/hazelcast:5.4.0
+    container_name: dd-hazelcast-1
+    environment:
+      HAZELCAST_CONFIG: hazelcast.yaml
+      # HZ_CLUSTERNAME: dev-cluster
+      HZ_NETWORK_PUBLICADDRESS: hazelcast-1:5701
+      # HZ_NETWORK_JOIN_MULTICAST_ENABLED: "false"
+      # HZ_NETWORK_JOIN_TCPIP_ENABLED: "true"
+      # HZ_NETWORK_JOIN_TCPIP_MEMBERS: hazelcast-1,hazelcast-2,hazelcast-3
+    ports:
+      - "5701:5701"
+    volumes:
+      - ./hazelcast.yaml:/opt/hazelcast/hazelcast.yaml
+
+  hazelcast-2:
+    image: hazelcast/hazelcast:5.4.0
+    container_name: dd-hazelcast-2
+    environment:
+      HAZELCAST_CONFIG: hazelcast.yaml
+      # HZ_CLUSTERNAME: dev-cluster
+      HZ_NETWORK_PUBLICADDRESS: hazelcast-2:5701
+      # HZ_NETWORK_JOIN_MULTICAST_ENABLED: "false"
+      # HZ_NETWORK_JOIN_TCPIP_ENABLED: "true"
+      # HZ_NETWORK_JOIN_TCPIP_MEMBERS: hazelcast-1,hazelcast-2,hazelcast-3
+    ports:
+      - "5702:5701"
+    volumes:
+      - ./hazelcast.yaml:/opt/hazelcast/hazelcast.yaml
+
+  hazelcast-3:
+    image: hazelcast/hazelcast:5.4.0
+    container_name: dd-hazelcast-3
+    environment:
+      HAZELCAST_CONFIG: hazelcast.yaml
+      # HZ_CLUSTERNAME: dev-cluster
+      HZ_NETWORK_PUBLICADDRESS: hazelcast-3:5701
+      # HZ_NETWORK_JOIN_MULTICAST_ENABLED: "false"
+      # HZ_NETWORK_JOIN_TCPIP_ENABLED: "true"
+      # HZ_NETWORK_JOIN_TCPIP_MEMBERS: hazelcast-1,hazelcast-2,hazelcast-3
+    ports:
+      - "5703:5701"
+    volumes:
+      - ./hazelcast.yaml:/opt/hazelcast/hazelcast.yaml
+
+  # hazelcast-mc:
+  #   image: hazelcast/management-center:5.4.0
+  #   container_name: dd-hazelcast-mc
+  #   environment:
+  #     MC_DEFAULT_CLUSTER: dev-cluster
+  #     MC_DEFAULT_CLUSTER_MEMBERS: hazelcast-1:5701,hazelcast-2:5701
+  #   ports:
+  #     - "8085:8080"
+  #   depends_on:
+  #     - hazelcast-1
+  #     - hazelcast-2
+
+  server-1:
+    build: .
+    container_name: dd-server-1
+    # depends_on:
+      # hazelcast-1:
+      #   condition: service_healthy
+      # hazelcast-2:
+      #   condition: service_healthy
+      # hazelcast-3:
+      #   condition: service_healthy
+    environment:
+      SPRING_DATASOURCE_URL: "jdbc:postgresql://postgres:5432/postgres"
+    ports:
+      - "8080:8080"
+
+  # server-2:
+  #   build: .
+  #   container_name: dd-server-2
+  #   depends_on:
+  #     postgres:
+  #       condition: service_healthy
+  #   environment:
+  #     SPRING_DATASOURCE_URL: "jdbc:postgresql://postgres:5432/postgres"
+  #   ports:
+  #     - "8082:8080"
+
+  # server-3:
+  #   build: .
+  #   container_name: dd-server-3
+  #   depends_on:
+  #     postgres:
+  #       condition: service_healthy
+  #   environment:
+  #     SPRING_DATASOURCE_URL: "jdbc:postgresql://postgres:5432/postgres"
+  #   ports:
+  #     - "8083:8080"
